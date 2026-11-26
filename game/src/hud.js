@@ -111,8 +111,9 @@ export class Hud {
     ctx.beginPath(); ctx.moveTo(cx, 88); ctx.lineTo(cx - trail, 100); ctx.lineTo(cx + trail, 100); ctx.closePath();
     ctx.fillStyle = AMBER; ctx.fill();
 
-    // speed tape, left
-    const spdX = 132;
+    // speed tape, left (stepped in behind the canopy pillar in cockpit view)
+    const inset = s.mode === 'cockpit' ? 250 : 132;
+    const spdX = inset;
     this.tape(ctx, spdX, cy, s.speedKt, 20, 40, 220, 'KT', AMBER, true);
     text(ctx, 'IAS', spdX, cy - 168, 11, 'rgba(255,214,160,.6)', 'center', 700);
     if (s.stall) {
@@ -121,7 +122,7 @@ export class Hud {
     }
 
     // altitude tape, right
-    const altX = w - 132;
+    const altX = w - inset;
     this.tape(ctx, altX, cy, s.altFt, 500, 1000, 12000, 'FT', AMBER, false);
     text(ctx, 'ALT', altX, cy - 168, 11, 'rgba(255,214,160,.6)', 'center', 700);
     const vs = Math.round(s.vs / 10) * 10;
@@ -292,30 +293,37 @@ export class Hud {
     this.placard(ctx, sx + 360, cy + R + 22, 'COM', '118.30');
     text(ctx, 'KESTREL K-7  /  G-KSLT', w * 0.5, y0 + 40, 11, 'rgba(255,206,140,.5)', 'center', 600, '"Consolas", monospace');
 
-    // canopy bows and the two A-pillars that frame the windscreen
-    ctx.strokeStyle = 'rgba(10,12,15,.85)'; ctx.lineWidth = 16;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.16, 0); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w * 0.84, 0); ctx.stroke();
+    // The canopy is a curve, not two flat wedges: a bow across the top and two pillars that
+    // sweep down to the glareshield, each with one lit edge so the cockpit reads as a cockpit.
+    const bow = ctx.createLinearGradient(0, 0, 0, 132);
+    bow.addColorStop(0, 'rgba(8,10,13,.94)');
+    bow.addColorStop(0.55, 'rgba(8,10,13,.45)');
+    bow.addColorStop(1, 'rgba(8,10,13,0)');
+    ctx.fillStyle = bow;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, 58);
+    ctx.quadraticCurveTo(w * 0.5, 138, 0, 58);
+    ctx.closePath(); ctx.fill();
     for (const side of [0, 1]) {
       const x0 = side ? w : 0;
       const dir = side ? -1 : 1;
-      const grad = ctx.createLinearGradient(x0, 0, x0 + dir * 140, h);
-      grad.addColorStop(0, 'rgba(9,11,14,.96)');
-      grad.addColorStop(1, 'rgba(13,16,20,.98)');
+      const foot = x0 + dir * w * 0.135;
+      const grad = ctx.createLinearGradient(x0, 0, foot, h);
+      grad.addColorStop(0, 'rgba(9,11,14,.9)');
+      grad.addColorStop(1, 'rgba(13,16,20,.96)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.moveTo(x0, 0);
-      ctx.lineTo(x0 + dir * w * 0.075, 0);
-      ctx.lineTo(x0 + dir * w * 0.135, y0 + 8);
+      ctx.quadraticCurveTo(x0 + dir * w * 0.03, y0 * 0.55, foot, y0 + 8);
       ctx.lineTo(x0, y0 + 8);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,206,140,.16)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x0 + dir * w * 0.075, 0); ctx.lineTo(x0 + dir * w * 0.135, y0 + 8); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,206,140,.2)'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x0 + dir * w * 0.05, 0);
+      ctx.quadraticCurveTo(x0 + dir * w * 0.035, y0 * 0.55, foot, y0 + 8);
+      ctx.stroke();
     }
-    const shield = ctx.createLinearGradient(0, 0, 0, 90);
-    shield.addColorStop(0, 'rgba(12,14,18,.55)'); shield.addColorStop(1, 'rgba(12,14,18,0)');
-    ctx.fillStyle = shield; ctx.fillRect(0, 0, w, 90);
   }
 
   placard(ctx, x, y, label, value) {
