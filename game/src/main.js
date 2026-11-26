@@ -109,7 +109,9 @@ let camInit = false;
 
 function chaseCamera(dt) {
   plane.group.visible = true;
-  const back = 12.8, up = 3.3, side = 0.6;
+  // Far enough back that the aircraft sits in the lower third of the frame instead of filling it,
+  // which is what a player sees first on the runway.
+  const back = 22, up = 6.2, side = 0.6;
   tmpV.set(side, up, back).applyQuaternion(plane.quaternion).add(plane.position);
   const speedK = Math.min(1, plane.speed / 150);
   const stiff = 1 - Math.exp(-(4.2 + speedK * 2.5) * dt);
@@ -355,6 +357,18 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+});
+
+// Read-only state for tools/playtest.mjs, which flies the game headless and fails the run if the
+// clock does not move or the page throws. It changes nothing in the game.
+window.__kestrel = () => ({
+  mode: state.mode,
+  time: Number(state.time.toFixed(2)),
+  ring: state.ringIndex,
+  crashed: state.crashed,
+  paused: state.paused,
+  view: state.view,
+  speed: Number(plane.speed.toFixed(1)),
 });
 
 if (shotIndex) {

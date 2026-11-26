@@ -1,0 +1,12 @@
+{
+  "width": 1600,
+  "height": 900,
+  "quality": 92,
+  "tool": "node tools/capture.mjs <url> <file>",
+  "shots": [
+    { "file": "1-cover.jpg", "query": "?shot=1", "view": "chase", "note": "the coast run, ring 1 ahead over the water" },
+    { "file": "2-cockpit.jpg", "query": "?shot=2", "view": "cockpit", "note": "the cockpit, six-dial panel and canopy lit by the low sun" },
+    { "file": "3-fjord.jpg", "query": "?shot=3", "view": "chase", "note": "high over the fjord mouth" },
+    { "file": "4-approach.jpg", "query": "?shot=4", "view": "chase", "note": "short final to the airstrip" }
+  ]
+}

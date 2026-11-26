@@ -52,6 +52,9 @@ the HUD blinks `PULL UP` with the height under it, so a low pass down the fjord 
 - `screenshots/` — four captures of the game at 1600×900.
 - `tools/capture.mjs` — the headless-browser capture script used to take them (DevTools protocol, no
   dependencies); `--quality`, `--wait` and `--port` tune it, and `EDGE_PATH` names the browser.
+- `tools/playtest.mjs` — flies the game headless as a player would (start, controls, camera, pause,
+  restart) and fails if the clock stops, the page throws, or a gentle climb ends in a crash;
+  `--shot out.jpg` saves the frame it ends on, `--url` and `--port` point it at a server.
 - `main.ts` — the make.fun entry wrapper: `node main.ts --out out` (or `MAKEFUN_OUTPUT_DIR=out`) copies
   `game/` and `screenshots/` there and writes `dossier.json`, then prints what it shipped.
 - `serve.ts` — the tiny static server above.
