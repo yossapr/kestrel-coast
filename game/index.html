@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel over Salt Coast</title>
+<style>
+  :root { --amber: #ffcf8a; --ink: #0b0e12; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0e12; color: #f2e9d8;
+    font-family: "Segoe UI", system-ui, sans-serif; }
+  #scene, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { pointer-events: none; }
+  #vignette { position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 55%, rgba(8,10,14,0.42) 100%);
+    mix-blend-mode: multiply; }
+  #title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; text-align: center; background:
+    radial-gradient(90% 70% at 50% 40%, rgba(12,16,22,0.15), rgba(8,10,14,0.72)); transition: opacity .45s ease; }
+  #title.hidden { opacity: 0; pointer-events: none; }
+  #title h1 { margin: 0; font-size: clamp(42px, 6.6vw, 92px); letter-spacing: .16em; font-weight: 700;
+    text-shadow: 0 4px 30px rgba(0,0,0,.55); }
+  #title h1 span { color: var(--amber); }
+  #title p.sub { margin: 0; max-width: 660px; font-size: 17px; line-height: 1.55; color: #e7dcc6; }
+  #title .keys { display: grid; grid-template-columns: auto auto; gap: 6px 26px; font-size: 14px;
+    color: #cbbfa8; text-align: left; margin-top: 6px; }
+  #title .keys b { color: var(--amber); font-weight: 600; }
+  #title .press { margin-top: 16px; font-size: 15px; letter-spacing: .22em; color: var(--amber); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+  #title small { color: #9d937f; letter-spacing: .08em; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #0b0e12; letter-spacing: .3em; font-size: 13px; color: var(--amber); z-index: 20; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #toast { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); padding: 10px 22px;
+    border: 1px solid rgba(255,207,138,.5); background: rgba(10,13,18,.55); letter-spacing: .2em;
+    font-size: 14px; color: var(--amber); opacity: 0; transition: opacity .25s ease; }
+  #toast.show { opacity: 1; }
+  #help { position: fixed; right: 18px; bottom: 14px; font-size: 12px; color: rgba(240,230,210,.62);
+    letter-spacing: .06em; text-align: right; line-height: 1.5; }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Kestrel over Salt Coast: an arcade flight game. Fly the Kestrel K-7 through the golden rings along the coast."></canvas>
+<canvas id="hud"></canvas>
+<div id="vignette"></div>
+<div id="toast"></div>
+<div id="help">C camera &middot; P pause &middot; R restart &middot; M mute</div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="loading">SALT COAST</div>
+<div id="title">
+  <h1>KESTREL <span>/</span> SALT COAST</h1>
+  <p class="sub">An evening run down the Salt Coast in the Kestrel K-7. Thread all eight rings from the
+  airstrip, round the lighthouse, up the fjord and home before the light goes.</p>
+  <div class="keys">
+    <span><b>W / S</b> pitch</span><span><b>A / D</b> roll</span>
+    <span><b>Q / E</b> rudder</span><span><b>Shift / Ctrl</b> throttle</span>
+    <span><b>C</b> chase / cockpit</span><span><b>Space</b> airbrake</span>
+  </div>
+  <div class="press">PRESS ANY KEY TO FLY</div>
+  <small>Keyboard and mouse &middot; runs offline</small>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

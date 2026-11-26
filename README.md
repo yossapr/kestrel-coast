@@ -1,0 +1,68 @@
+# Kestrel over Salt Coast
+
+A low-poly arcade flight game for the browser: an evening run down a golden coastline in the Kestrel K-7,
+through eight rings from the airstrip, round the lighthouse, up the fjord and back onto runway 29 before the
+light goes.
+
+![Kestrel over Salt Coast](screenshots/1-cover.jpg)
+
+## Play
+
+Open `game/index.html` — it runs offline, with no network, no build step and no dependencies beyond the
+three.js build vendored in `game/vendor/`. Any static file server works too:
+
+```sh
+node serve.ts          # http://localhost:8097
+```
+
+| key | action |
+| --- | --- |
+| `W` / `S` | pitch down / up |
+| `A` / `D` | roll left / right |
+| `Q` / `E` | rudder |
+| `Shift` / `Ctrl` | throttle up / down |
+| `Space` | airbrake |
+| `C` | chase / cockpit camera |
+| `P` | pause |
+| `R` | restart |
+| `M` | mute |
+
+Thread all eight rings to finish; your time and best time are shown at the end. The flight model is arcade:
+bank to turn, keep the speed up, and watch the terrain — the ridge behind the airstrip is real.
+
+## What is in the box
+
+- `game/` — the whole game, plain ES modules and one HTML page. Nothing is fetched at runtime.
+  - `src/world.js` — the island: heightfield terrain, ocean, sky, clouds, airstrip with runway 29,
+    lighthouse, fjord village, wind turbines, boats, trees and the eight-ring course.
+  - `src/aircraft.js` — the Kestrel K-7: flight model, control surfaces, gear, propeller and chase camera.
+  - `src/hud.js` — the cockpit: airspeed and altitude tapes, heading, pitch ladder, engine gauges,
+    the six-dial panel drawn in 2D, canopy frame and glareshield.
+  - `src/audio.js` — engine, wind and ring chimes, synthesised with WebAudio; no audio files.
+  - `src/noise.js` — the seeded value noise the terrain and coast are built from.
+  - `src/shots.js` — the camera set-ups used for the screenshots.
+- `screenshots/` — four captures of the game at 1600×900.
+- `tools/capture.mjs` — the headless-browser capture script used to take them (DevTools protocol, no
+  dependencies).
+- `main.ts` / `serve.ts` — the make.fun entry wrapper and a tiny static server.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Coast run](screenshots/1-cover.jpg) | ![Cockpit](screenshots/2-cockpit.jpg) |
+| ![Fjord](screenshots/3-fjord.jpg) | ![Short final](screenshots/4-approach.jpg) |
+
+## Build notes
+
+Everything is generated at load time from a seeded noise field: no textures, no models, no external assets.
+Terrain is a 200-segment flat-shaded heightfield with a carved fjord and a graded airstrip plateau; the ocean
+is a single shader plane with a fog-matched horizon; clouds are instanced low-poly puffs. The renderer uses
+ACES tone mapping with a warm low sun, exponential fog and a gradient sky, and the HUD is drawn on a second
+canvas over the scene so it stays crisp at any resolution.
+
+`game/vendor/three.module.min.js` is three.js r160 (MIT). Everything else is original.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
