@@ -130,6 +130,15 @@ export class Hud {
       text(ctx, 'FPM', altX, cy + 112, 9, 'rgba(255,214,160,.5)', 'center', 600);
     }
 
+    // The ground comes up fast in the fjord: below 600 ft the HUD says so in the same red the
+    // stall warning uses, with the height under it, so a low pass is a choice and not a surprise.
+    if (s.altFt < 600 && s.mode !== 'cockpit') {
+      if (Math.sin(s.time * 10) > -0.2) {
+        text(ctx, 'PULL UP', cx, cy + 92, 16, RED, 'center', 800);
+        text(ctx, Math.round(s.altFt) + ' FT', cx, cy + 112, 11, 'rgba(255,107,87,.85)', 'center', 700, '"Consolas", monospace');
+      }
+    }
+
     // horizon, pitch ladder and boresight
     ctx.save();
     ctx.translate(cx, cy);

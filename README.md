@@ -12,8 +12,11 @@ Open `game/index.html` — it runs offline, with no network, no build step and n
 three.js build vendored in `game/vendor/`. Any static file server works too:
 
 ```sh
-node serve.ts          # http://localhost:8097
+node serve.ts            # http://127.0.0.1:8080 (--port 8097, --host 0.0.0.0 to change it)
 ```
+
+The server adds the two things a reload needs — HEAD and a 304 on a matching ETag — and sends the MIME
+types the game uses.
 
 | key | action |
 | --- | --- |
@@ -28,7 +31,8 @@ node serve.ts          # http://localhost:8097
 | `M` | mute |
 
 Thread all eight rings to finish; your time and best time are shown at the end. The flight model is arcade:
-bank to turn, keep the speed up, and watch the terrain — the ridge behind the airstrip is real.
+bank to turn, keep the speed up, and watch the terrain — the ridge behind the airstrip is real. Below 600 ft
+the HUD blinks `PULL UP` with the height under it, so a low pass down the fjord is a choice and not a surprise.
 
 ## What is in the box
 
@@ -43,8 +47,10 @@ bank to turn, keep the speed up, and watch the terrain — the ridge behind the 
   - `src/shots.js` — the camera set-ups used for the screenshots.
 - `screenshots/` — four captures of the game at 1600×900.
 - `tools/capture.mjs` — the headless-browser capture script used to take them (DevTools protocol, no
-  dependencies).
-- `main.ts` / `serve.ts` — the make.fun entry wrapper and a tiny static server.
+  dependencies); `--quality`, `--wait` and `--port` tune it, and `EDGE_PATH` names the browser.
+- `main.ts` — the make.fun entry wrapper: `node main.ts --out out` (or `MAKEFUN_OUTPUT_DIR=out`) copies
+  `game/` and `screenshots/` there and writes `dossier.json`, then prints what it shipped.
+- `serve.ts` — the tiny static server above.
 
 ## Screenshots
 
@@ -52,6 +58,9 @@ bank to turn, keep the speed up, and watch the terrain — the ridge behind the 
 | --- | --- |
 | ![Coast run](screenshots/1-cover.jpg) | ![Cockpit](screenshots/2-cockpit.jpg) |
 | ![Fjord](screenshots/3-fjord.jpg) | ![Short final](screenshots/4-approach.jpg) |
+
+`shots.json` lists them with the query each was taken with (`?shot=1` … `?shot=4`, read by `game/src/shots.js`),
+so they can be retaken: start `serve.ts` and run `node tools/capture.mjs http://127.0.0.1:8080/?shot=1 screenshots/1-cover.jpg`.
 
 ## Build notes
 
