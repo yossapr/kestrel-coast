@@ -55,12 +55,15 @@ addEventListener('keydown', (e) => {
   if (state.shot) return;
   if (state.mode === 'title') { begin(); return; }
   if (e.code === 'KeyC') state.view = state.view === 'chase' ? 'cockpit' : 'chase';
-  if (e.code === 'KeyP') state.paused = !state.paused;
+  if (e.code === 'KeyP') { state.paused = !state.paused; toast(state.paused ? 'PAUSED' : 'RESUME'); }
   if (e.code === 'KeyR') restart();
   if (e.code === 'KeyM') { sound.setMuted(!sound.muted); toast(sound.muted ? 'SOUND OFF' : 'SOUND ON'); }
   if (e.code === 'Escape') state.mode = 'title', title.classList.remove('hidden');
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
+// A click or a tap on the title starts the run too, so the game does not open onto a dead screen
+// for someone who reaches for the mouse first.
+addEventListener('pointerdown', () => { if (!state.shot && state.mode === 'title') begin(); });
 addEventListener('blur', () => keys.clear());
 
 function toast(text) {
@@ -267,6 +270,7 @@ function hudState(dt) {
     time: state.shot ? 42.7 : performance.now() / 1000,
     speedKt,
     altFt: plane.position.y * 3.28084,
+    aglFt: agl * 3.28084,
     heading: att.heading,
     pitch: att.pitch,
     roll: att.roll,

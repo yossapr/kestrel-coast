@@ -132,10 +132,10 @@ export class Hud {
 
     // The ground comes up fast in the fjord: below 600 ft the HUD says so in the same red the
     // stall warning uses, with the height under it, so a low pass is a choice and not a surprise.
-    if (s.altFt < 600 && s.mode !== 'cockpit') {
+    if (s.aglFt !== undefined && s.aglFt < 400 && s.mode !== 'cockpit') {
       if (Math.sin(s.time * 10) > -0.2) {
-        text(ctx, 'PULL UP', cx, cy + 92, 16, RED, 'center', 800);
-        text(ctx, Math.round(s.altFt) + ' FT', cx, cy + 112, 11, 'rgba(255,107,87,.85)', 'center', 700, '"Consolas", monospace');
+        text(ctx, 'LOW ALT', cx, cy + 92, 15, RED, 'center', 800);
+        text(ctx, Math.round(s.aglFt) + ' FT AGL', cx, cy + 112, 11, 'rgba(255,107,87,.85)', 'center', 700, '"Consolas", monospace');
       }
     }
 
